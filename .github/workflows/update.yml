@@ -1,0 +1,69 @@
+name: Update data and dashboard
+
+on:
+  schedule:
+    # Times are UTC. In winter (EST) these are 9:05a, 12:20p, 3:50p, 6:50p, 8:35p ET.
+    - cron: "5 14 * * *"    # morning: full Hard Rock board (early/opening lines) + all stats
+    - cron: "20 17 * * *"   # before early NFL/CFB games
+    - cron: "50 20 * * *"   # before late-afternoon games
+    - cron: "50 23 * * *"   # before evening NBA/NFL/CFB games
+    - cron: "35 1 * * *"    # before late NBA / prime-time games
+  workflow_dispatch:
+    inputs:
+      odds_mode:
+        description: "Odds snapshot: auto, board, or pregame"
+        default: "auto"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Collect data and build dashboard
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+          ODDS_MODE: ${{ github.event.inputs.odds_mode != 'auto' && github.event.inputs.odds_mode || '' }}
+        run: python pipeline/run_all.py || echo "PIPELINE_FAILED=1" >> "$GITHUB_ENV"
+
+      - name: Save Hard Rock history and caches
+        run: |
+          git config user.name "betting-hub bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Data update $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push || (git pull --rebase && git push)
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Report a broken source
+        if: env.PIPELINE_FAILED == '1'
+        run: |
+          echo "::error::One or more data sources failed. The dashboard was still updated with everything else. Check the log above."
+          exit 1

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betting Hub</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f6f4;--surface-1:#ffffff;--surface-2:#f1f1ee;
+  --text-primary:#191919;--text-secondary:#666666;--text-tertiary:#8a8a8a;
+  --grid:#e7e7e7;--border:rgba(11,11,11,.10);
+  --accent:#257de0;--good:#0aac23;--good-ink:#067a19;--critical:#dc3c3d;--warning:#fbb315;--serious:#f18a59;
+  --chip:#eef4fd;
+}
+@media (prefers-color-scheme:dark){
+  :root{color-scheme:dark;--bg:#111111;--surface-1:#191919;--surface-2:#222222;
+  --text-primary:#efefef;--text-secondary:#9c9c9c;--text-tertiary:#7a7a7a;
+  --grid:#303030;--border:rgba(255,255,255,.10);--accent:#338ced;--good-ink:#0aac23;--chip:#1d2a3a;}
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text-primary)}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 22px;background:var(--surface-1);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;letter-spacing:-.01em}
+header .upd{color:var(--text-secondary);font-size:12px;margin-left:auto}
+nav{display:flex;gap:4px}
+nav button{border:0;background:none;padding:7px 12px;border-radius:8px;font:inherit;color:var(--text-secondary);cursor:pointer}
+nav button.on{background:var(--chip);color:var(--text-primary);font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 60px}
+.banner{background:#fff4e0;color:#5b3b00;border:1px solid #f3d29a;padding:9px 14px;border-radius:10px;margin-bottom:14px;font-size:13px}
+@media (prefers-color-scheme:dark){.banner{background:#3a2c10;color:#f6deaa;border-color:#5e4718}}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.filters label{display:flex;flex-direction:column;font-size:11px;color:var(--text-secondary);gap:3px;text-transform:uppercase;letter-spacing:.04em}
+select,input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1);color:var(--text-primary)}
+input[type=number]{width:68px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface-1);padding:6px 11px;font:inherit;font-size:13px;color:var(--text-secondary);cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.tile .k{font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
+.tile .v{font-size:26px;font-weight:650;letter-spacing:-.02em;margin-top:2px}
+.tile .s{font-size:12px;color:var(--text-secondary)}
+.pos{color:var(--good-ink)}.neg{color:var(--critical)}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px}
+.card h3{margin:0 0 10px;font-size:14px}
+.muted{color:var(--text-secondary)}.small{font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:6px 8px;border-bottom:1px solid var(--grid);cursor:pointer;white-space:nowrap;position:sticky;top:0;background:var(--surface-1)}
+td{padding:6px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{max-height:520px;overflow:auto}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:12px}
+.g{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.g .top{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:8px}
+.g .row{display:grid;grid-template-columns:1fr 70px 70px 64px;gap:6px;align-items:center;padding:3px 0}
+.g .row.h{font-size:10px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.05em}
+.g .team{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g .team .mv{font-weight:400}
+.g .ln{text-align:right;font-variant-numeric:tabular-nums}
+.mv{font-size:11px;color:var(--text-secondary);display:block}
+.form{font-size:11.5px;color:var(--text-secondary);margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+details{margin-top:8px;font-size:12px}
+summary{cursor:pointer;color:var(--accent)}
+.inj{display:flex;gap:6px;padding:2px 0}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--border);white-space:nowrap}
+.badge i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.tag{font-size:10.5px;padding:1px 6px;border-radius:6px;background:var(--surface-2);color:var(--text-secondary);margin-left:4px}
+.chart{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;white-space:nowrap}
+.empty{padding:30px;text-align:center;color:var(--text-secondary)}
+.wl-W{color:var(--good-ink);font-weight:600}.wl-L{color:var(--critical);font-weight:600}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Betting Hub</h1>
+  <nav id="nav">
+    <button data-tab="upcoming" class="on">Upcoming</button>
+    <button data-tab="trends">Trend Finder</button>
+    <button data-tab="teams">Teams</button>
+    <button data-tab="injuries">Injuries</button>
+    <button data-tab="status">Data Status</button>
+  </nav>
+  <span class="upd" id="upd">Loading…</span>
+</header>
+<main>
+  <div id="banner"></div>
+
+  <!-- UPCOMING -->
+  <section id="tab-upcoming">
+    <div class="filters">
+      <label>Sport<div class="seg" id="up-sport"></div></label>
+      <span class="small muted" style="margin-left:auto;max-width:520px">Lines are Hard Rock (Florida price when posted), with the move since the first snapshot. <b>Mkt</b> = market consensus when Hard Rock hasn't been captured yet.</span>
+    </div>
+    <div id="up-list"></div>
+  </section>
+
+  <!-- TRENDS -->
+  <section id="tab-trends" class="hide">
+    <div class="filters" id="tf">
+      <label>Sport<select id="f-sport"><option>NFL</option><option>NBA</option><option>CFB</option></select></label>
+      <label>Bet<select id="f-bet"><option value="spread">Spread</option><option value="total">Total</option><option value="ml">Moneyline</option></select></label>
+      <label>Side<select id="f-side"></select></label>
+      <label>Team<select id="f-team"><option value="">Any team</option></select></label>
+      <label>Seasons<span><select id="f-from"></select> – <select id="f-to"></select></span></label>
+      <label>Season type<select id="f-stype"><option value="">All</option><option value="R">Regular</option><option value="P">Playoffs / Bowls</option></select></label>
+      <label>Spread (size)<span><input id="f-smin" type="number" step="0.5" placeholder="min"> – <input id="f-smax" type="number" step="0.5" placeholder="max"></span></label>
+      <label>Total<span><input id="f-tmin" type="number" step="0.5" placeholder="min"> – <input id="f-tmax" type="number" step="0.5" placeholder="max"></span></label>
+      <label>Rest (bet side)<select id="f-rest"><option value="">Any</option><option value="b2b">Short rest (NBA b2b / NFL &lt;7d)</option><option value="adv">Rest advantage</option><option value="dis">Rest disadvantage</option></select></label>
+      <label>Game<select id="f-div"><option value="">All</option><option value="1">Division / conf. only</option><option value="0">Non-division only</option></select></label>
+      <label>Lines<select id="f-src"><option value="">All lines</option><option value="H">Hard Rock only</option></select></label>
+    </div>
+    <div class="tiles" id="tf-tiles"></div>
+    <div class="card"><h3>Running profit (units, 1 unit per bet)</h3><div class="chart" id="tf-chart"></div></div>
+    <div class="card"><h3>By team <span class="muted small">(click a column to sort)</span></h3><div class="scroll"><table id="tf-teams"></table></div></div>
+    <div class="card"><h3>Matching games <span class="muted small" id="tf-gcount"></span></h3><div class="scroll"><table id="tf-games"></table></div></div>
+  </section>
+
+  <!-- TEAMS -->
+  <section id="tab-teams" class="hide">
+    <div class="filters">
+      <label>Sport<select id="t-sport"><option>NFL</option><option>NBA</option><option>CFB</option></select></label>
+      <label>Season<select id="t-season"></select></label>
+      <label>Season type<select id="t-stype"><option value="">All</option><option value="R">Regular</option><option value="P">Playoffs / Bowls</option></select></label>
+    </div>
+    <div class="card"><div class="scroll" style="max-height:none"><table id="t-table"></table></div></div>
+  </section>
+
+  <!-- INJURIES -->
+  <section id="tab-injuries" class="hide">
+    <div class="filters">
+      <label>Sport<select id="i-sport"><option>NFL</option><option>NBA</option></select></label>
+      <label>Team<select id="i-team"><option value="">All teams</option></select></label>
+      <label>Status<select id="i-status"><option value="">All</option><option value="out">Out / IR / Doubtful</option><option value="q">Questionable / Day-to-day</option></select></label>
+    </div>
+    <div class="card"><div class="scroll" style="max-height:none"><table id="i-table"></table></div></div>
+  </section>
+
+  <!-- STATUS -->
+  <section id="tab-status" class="hide"><div id="status"></div></section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtLine = v => v == null ? "—" : (v > 0 ? "+" + v : v === 0 ? "PK" : String(v));
+const fmtMl = v => v == null ? "—" : (v > 0 ? "+" + v : String(v));
+const pct = (w, l) => (w + l) ? (100 * w / (w + l)).toFixed(1) + "%" : "—";
+let G = [], UP = [], INJ = [], META = {};
+
+async function load() {
+  const get = async f => { const r = await fetch("data/" + f + "?v=" + Date.now()); if (!r.ok) throw new Error(f); return r.json(); };
+  const [games, up, inj, meta] = await Promise.all([get("games.json"), get("upcoming.json"), get("injuries.json"), get("meta.json")]);
+  const F = games.fields;
+  G = games.rows.map(r => Object.fromEntries(F.map((f, i) => [f, r[i]])));
+  UP = up; INJ = inj; META = meta;
+  $("#upd").textContent = "Updated " + meta.updated;
+  const bad = Object.entries(meta.sources || {}).filter(([, v]) => v !== "ok");
+  if (bad.length) $("#banner").innerHTML = `<div class="banner">⚠ Last update had problems with: ${bad.map(([k]) => esc(k)).join(", ")}. Everything else is current. See <b>Data Status</b>.</div>`;
+  initUpcoming(); initTrends(); initTeams(); initInjuries(); renderStatus();
+}
+
+// ---------------- tabs
+$("#nav").addEventListener("click", e => {
+  const t = e.target.dataset.tab; if (!t) return;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hide", s.id !== "tab-" + t));
+  if (t === "trends") renderTrends();
+});
+
+// ---------------- upcoming
+let upSport = "All";
+function initUpcoming() {
+  const sports = ["All", ...["NFL", "NBA", "CFB"].filter(s => UP.some(g => g.sport === s))];
+  $("#up-sport").innerHTML = sports.map(s => `<button class="${s === upSport ? "on" : ""}">${s}</button>`).join("");
+  $("#up-sport").onclick = e => { if (e.target.tagName !== "BUTTON") return; upSport = e.target.textContent; initUpcoming(); };
+  renderUpcoming();
+}
+function statusBadge(s) {
+  const t = (s || "").toLowerCase();
+  let c = "var(--text-tertiary)";
+  if (/out|injured reserve|ir\b|doubtful|suspend/.test(t)) c = "var(--critical)";
+  else if (/question|day-to-day|probable/.test(t)) c = "var(--warning)";
+  return `<span class="badge"><i style="background:${c}"></i>${esc(s || "—")}</span>`;
+}
+function lineCell(cur, open, mkt, total) {
+  if (cur != null) {
+    const mv = open != null && open !== cur ? `<span class="mv">open ${total ? open : fmtLine(open)}</span>` : "";
+    return `${total ? cur : fmtLine(cur)}${mv}`;
+  }
+  if (mkt != null) return `${total ? mkt : fmtLine(mkt)}<span class="mv">Mkt</span>`;
+  return "—";
+}
+function renderUpcoming() {
+  const list = UP.filter(g => upSport === "All" || g.sport === upSport);
+  if (!list.length) { $("#up-list").innerHTML = `<div class="empty">No games in the next few days.</div>`; return; }
+  const byDay = {};
+  list.forEach(g => (byDay[g.date] = byDay[g.date] || []).push(g));
+  $("#up-list").innerHTML = Object.entries(byDay).map(([d, gs]) => {
+    const day = new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+    return `<h3 style="margin:18px 0 10px">${day}</h3><div class="games">${gs.map(gameCard).join("")}</div>`;
+  }).join("");
+}
+function gameCard(g) {
+  const t = g.kickoff ? new Date(g.kickoff).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+  const awaySp = g.hr_spread != null ? -g.hr_spread : null, awayOpen = g.hr_open_spread != null ? -g.hr_open_spread : null;
+  const awayMkt = g.mkt_spread != null ? -g.mkt_spread : null;
+  const f = x => x ? `${x.su} SU · ${x.ats === "0-0" ? "—" : x.ats} ATS · ${x.ou === "0-0" ? "—" : x.ou} O/U` : "—";
+  const injList = (arr, name) => arr.length ? `<div style="margin-top:4px"><b>${esc(name)}</b>${arr.map(i =>
+      `<div class="inj">${statusBadge(i.status)} ${esc(i.player)} <span class="muted">${esc(i.position)}${i.injury ? " · " + esc(i.injury) : ""}</span></div>`).join("")}</div>` : "";
+  const nInj = g.home_inj.length + g.away_inj.length;
+  return `<div class="g">
+    <div class="top"><span>${esc(g.sport)} · ${t}${g.neutral ? " · neutral site" : ""}</span>
+      <span>${g.hr_snapshots ? `Hard Rock · ${g.hr_snapshots} snapshot${g.hr_snapshots > 1 ? "s" : ""}` : ""}</span></div>
+    <div class="row h"><span></span><span class="ln">Spread</span><span class="ln">Total</span><span class="ln">ML</span></div>
+    <div class="row"><span class="team">${esc(g.away)}${g.away_qb ? `<span class="mv">QB ${esc(g.away_qb)}</span>` : ""}</span>
+      <span class="ln">${lineCell(awaySp, awayOpen, awayMkt)}</span>
+      <span class="ln">${lineCell(g.hr_total != null ? "O " + g.hr_total : null, g.hr_open_total != null && g.hr_open_total !== g.hr_total ? "O " + g.hr_open_total : null, g.mkt_total != null ? "O " + g.mkt_total : null, true)}</span>
+      <span class="ln">${fmtMl(g.hr_away_ml)}</span></div>
+    <div class="row"><span class="team">@ ${esc(g.home)}${g.home_qb ? `<span class="mv">QB ${esc(g.home_qb)}</span>` : ""}</span>
+      <span class="ln">${lineCell(g.hr_spread, g.hr_open_spread, g.mkt_spread)}</span><span></span>
+      <span class="ln">${fmtMl(g.hr_home_ml)}</span></div>
+    <div class="form"><span><b>${esc(g.away.split(" ").slice(-1))}</b> last 10: ${f(g.away_form)}</span>
+      <span><b>${esc(g.home.split(" ").slice(-1))}</b> last 10: ${f(g.home_form)}</span>
+      <span>Rest: ${g.away_rest ?? "—"} days</span><span>Rest: ${g.home_rest ?? "—"} days</span></div>
+    ${nInj ? `<details><summary>Injuries (${nInj})</summary>${injList(g.away_inj, g.away)}${injList(g.home_inj, g.home)}</details>` : ""}
+  </div>`;
+}
+
+// ---------------- trend finder
+const SIDES = {
+  spread: [["home", "Home team"], ["away", "Away team"], ["fav", "Favorite"], ["dog", "Underdog"], ["team", "Selected team"]],
+  total: [["over", "Over"], ["under", "Under"]],
+  ml: [["home", "Home team"], ["away", "Away team"], ["fav", "Favorite"], ["dog", "Underdog"], ["team", "Selected team"]],
+};
+const ids = ["sport", "bet", "side", "team", "from", "to", "stype", "smin", "smax", "tmin", "tmax", "rest", "div", "src"];
+const val = k => $("#f-" + k).value;
+function initTrends() {
+  $("#f-sport").onchange = () => { fillTrendOptions(); renderTrends(); };
+  $("#f-bet").onchange = () => { fillSides(); renderTrends(); };
+  ids.filter(k => !["sport", "bet"].includes(k)).forEach(k => $("#f-" + k).addEventListener("input", renderTrends));
+  fillSides(); fillTrendOptions();
+}
+function fillSides() { $("#f-side").innerHTML = SIDES[val("bet")].map(([v, t]) => `<option value="${v}">${t}</option>`).join(""); }
+function fillTrendOptions() {
+  const s = val("sport"), rows = G.filter(g => g.sport === s);
+  const seasons = [...new Set(rows.map(g => g.season))].sort();
+  const teams = [...new Set(rows.flatMap(g => [g.home, g.away]))].sort();
+  $("#f-from").innerHTML = seasons.map(x => `<option>${x}</option>`).join("");
+  $("#f-to").innerHTML = seasons.map(x => `<option>${x}</option>`).join("");
+  $("#f-from").value = seasons[Math.max(0, seasons.length - 5)]; $("#f-to").value = seasons[seasons.length - 1];
+  $("#f-team").innerHTML = `<option value="">Any team</option>` + teams.map(t => `<option>${esc(t)}</option>`).join("");
+}
+function payout(price) { return price == null ? 0.9091 : price > 0 ? price / 100 : 100 / -price; }
+
+function evalBets() {
+  const s = val("sport"), bet = val("bet"), side = val("side"), team = val("team");
+  const from = +val("from"), to = +val("to"), stype = val("stype"), src = val("src"), div = val("div"), rest = val("rest");
+  const num = k => val(k) === "" ? null : +val(k);
+  const smin = num("smin"), smax = num("smax"), tmin = num("tmin"), tmax = num("tmax");
+  const out = [];
+  for (const g of G) {
+    if (g.sport !== s || g.season < from || g.season > to) continue;
+    if (stype === "R" && g.stype !== "R") continue;
+    if (stype === "P" && g.stype === "R") continue;
+    if (src && g.src !== src) continue;
+    if (div !== "" && g.div !== (div === "1")) continue;
+    if (bet === "spread" && g.spread == null) continue;
+    if (bet === "total" && g.total == null) continue;
+    if (smin != null && (g.spread == null || Math.abs(g.spread) < smin)) continue;
+    if (smax != null && (g.spread == null || Math.abs(g.spread) > smax)) continue;
+    if (tmin != null && (g.total == null || g.total < tmin)) continue;
+    if (tmax != null && (g.total == null || g.total > tmax)) continue;
+    if (team && g.home !== team && g.away !== team) continue;
+    // who are we betting on?
+    let pick = null;
+    if (bet === "total") pick = side;
+    else if (side === "home" || side === "away") pick = side;
+    else if (side === "team") pick = team ? (g.home === team ? "home" : "away") : null;
+    else {
+      const ref = g.spread != null ? g.spread : (g.hml != null && g.aml != null ? (g.hml < g.aml ? -1 : 1) : null);
+      if (ref == null || ref === 0) continue;
+      const favHome = ref < 0;
+      pick = side === "fav" ? (favHome ? "home" : "away") : (favHome ? "away" : "home");
+    }
+    if (!pick) continue;
+    if (rest && bet !== "total") {
+      const r = pick === "home" ? g.hrest : g.arest, o = pick === "home" ? g.arest : g.hrest;
+      if (r == null || o == null) continue;
+      if (rest === "b2b" && !(s === "NBA" ? r <= 1 : r < 7)) continue;
+      if (rest === "adv" && !(r > o)) continue;
+      if (rest === "dis" && !(r < o)) continue;
+    }
+    const margin = g.hs - g.as;
+    let res, units;
+    if (bet === "spread") {
+      const m = (pick === "home" ? 1 : -1) * (margin + g.spread);
+      res = m > 0 ? "W" : m < 0 ? "L" : "P"; units = res === "W" ? 0.9091 : res === "L" ? -1 : 0;
+    } else if (bet === "total") {
+      const d = (g.hs + g.as) - g.total, m = pick === "over" ? d : -d;
+      res = m > 0 ? "W" : m < 0 ? "L" : "P"; units = res === "W" ? 0.9091 : res === "L" ? -1 : 0;
+    } else {
+      const price = pick === "home" ? g.hml : g.aml;
+      if (price == null) continue;
+      const m = (pick === "home" ? 1 : -1) * margin;
+      res = m > 0 ? "W" : m < 0 ? "L" : "P"; units = res === "W" ? payout(price) : res === "L" ? -1 : 0;
+    }
+    out.push({ g, pick, res, units, team: bet === "total" ? null : (pick === "home" ? g.home : g.away) });
+  }
+  return out;
+}
+function renderTrends() {
+  if (!G.length) return;
+  const bets = evalBets(), bet = val("bet");
+  const W = bets.filter(b => b.res === "W").length, L = bets.filter(b => b.res === "L").length, P = bets.filter(b => b.res === "P").length;
+  const units = bets.reduce((a, b) => a + b.units, 0), roi = bets.length ? 100 * units / bets.length : 0;
+  const be = bet === "ml" ? null : 52.38;
+  const winp = W + L ? 100 * W / (W + L) : 0;
+  const hrN = bets.filter(b => b.g.src === "H").length;
+  $("#tf-tiles").innerHTML = [
+    ["Record", `${W}-${L}${P ? "-" + P : ""}`, `${bets.length} bets`],
+    ["Win rate", pct(W, L), be ? `need ${be}% to profit at -110` : "moneyline prices used"],
+    ["Profit", `<span class="${units >= 0 ? "pos" : "neg"}">${units >= 0 ? "+" : ""}${units.toFixed(1)}u</span>`, bet === "ml" ? "at actual prices" : "at -110"],
+    ["ROI", `<span class="${roi >= 0 ? "pos" : "neg"}">${roi >= 0 ? "+" : ""}${roi.toFixed(1)}%</span>`, bets.length < 100 ? "small sample — be careful" : ""],
+    ["Hard Rock lines", `${hrN}`, "of these bets graded on Hard Rock's own number"],
+  ].map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  drawChart(bets);
+  // team table
+  const by = {};
+  if (bet !== "total") bets.forEach(b => { const t = by[b.team] = by[b.team] || { team: b.team, W: 0, L: 0, P: 0, u: 0 }; t[b.res]++; t.u += b.units; });
+  else bets.forEach(b => { [b.g.home, b.g.away].forEach(tm => { const t = by[tm] = by[tm] || { team: tm, W: 0, L: 0, P: 0, u: 0 }; t[b.res]++; t.u += b.units; }); });
+  const trows = Object.values(by).map(t => ({ ...t, n: t.W + t.L + t.P, wp: t.W + t.L ? t.W / (t.W + t.L) : 0 }));
+  sortTable("#tf-teams", trows, [["team", "Team"], ["n", "Bets", 1], ["W", "W", 1], ["L", "L", 1], ["P", "P", 1], ["wp", "Win %", 1, v => (100 * v).toFixed(1) + "%"], ["u", "Units", 1, v => (v >= 0 ? "+" : "") + v.toFixed(1)]], "u");
+  // games list
+  const recent = bets.slice(-300).reverse();
+  $("#tf-gcount").textContent = bets.length > 300 ? `(latest 300 of ${bets.length})` : `(${bets.length})`;
+  $("#tf-games").innerHTML = `<tr><th>Date</th><th>Matchup</th><th>Bet</th><th class="n">Line</th><th class="n">Score</th><th>Result</th><th>Line src</th></tr>` +
+    recent.map(b => {
+      const g = b.g, line = bet === "total" ? g.total : bet === "ml" ? fmtMl(b.pick === "home" ? g.hml : g.aml) : fmtLine(b.pick === "home" ? g.spread : -g.spread);
+      const label = bet === "total" ? (b.pick === "over" ? "Over" : "Under") : esc(b.team);
+      return `<tr><td>${g.date}</td><td>${esc(g.away)} @ ${esc(g.home)}</td><td>${label}</td><td class="n">${line ?? "—"}</td><td class="n">${g.as}-${g.hs}</td><td class="wl-${b.res}">${b.res}</td><td class="small muted">${g.src === "H" ? "Hard Rock" : "Market"}</td></tr>`;
+    }).join("");
+}
+function sortTable(sel, rows, cols, defKey) {
+  const el = $(sel); let key = el.dataset.key || defKey, dir = +(el.dataset.dir || -1);
+  const draw = () => {
+    rows.sort((a, b) => (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0) * dir);
+    el.innerHTML = `<tr>${cols.map(([k, t, n]) => `<th data-k="${k}" class="${n ? "n" : ""}">${t}${k === key ? (dir < 0 ? " ↓" : " ↑") : ""}</th>`).join("")}</tr>` +
+      rows.map(r => `<tr>${cols.map(([k, , n, f]) => `<td class="${n ? "n" : ""}">${f ? f(r[k]) : esc(r[k])}</td>`).join("")}</tr>`).join("");
+  };
+  el.onclick = e => { const k = e.target.dataset.k; if (!k) return; if (k === key) dir = -dir; else { key = k; dir = -1; } el.dataset.key = key; el.dataset.dir = dir; draw(); };
+  draw();
+}
+function drawChart(bets) {
+  const box = $("#tf-chart");
+  if (!bets.length) { box.innerHTML = `<div class="empty">No bets match these filters.</div>`; return; }
+  const Wd = box.clientWidth || 900, H = 230, m = { l: 44, r: 12, t: 10, b: 24 };
+  let c = 0; const pts = bets.map((b, i) => ({ i, y: (c += b.units), b }));
+  const ys = pts.map(p => p.y), lo = Math.min(0, ...ys), hi = Math.max(0, ...ys), span = (hi - lo) || 1;
+  const X = i => m.l + (pts.length < 2 ? 0 : i / (pts.length - 1)) * (Wd - m.l - m.r);
+  const Y = v => m.t + (hi - v) / span * (H - m.t - m.b);
+  const step = Math.pow(10, Math.floor(Math.log10(span))) * (span / Math.pow(10, Math.floor(Math.log10(span))) > 5 ? 2 : 1);
+  let grid = "";
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step)
+    grid += `<line x1="${m.l}" x2="${Wd - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)" ${v === 0 ? 'stroke-width="1.5" stroke="var(--text-tertiary)"' : ""}/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${+v.toFixed(1)}</text>`;
+  const first = bets[0].g.date, last = bets[bets.length - 1].g.date;
+  const d = pts.map((p, k) => (k ? "L" : "M") + X(p.i).toFixed(1) + "," + Y(p.y).toFixed(1)).join("");
+  box.innerHTML = `<svg width="${Wd}" height="${H}" role="img" aria-label="Running profit in units across ${bets.length} bets">${grid}
+    <text x="${m.l}" y="${H - 6}" font-size="11" fill="var(--text-secondary)">${first}</text>
+    <text x="${Wd - m.r}" y="${H - 6}" font-size="11" text-anchor="end" fill="var(--text-secondary)">${last}</text>
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+    <line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--text-tertiary)" stroke-dasharray="3 3" visibility="hidden"/>
+    <circle id="dot" r="4.5" fill="var(--accent)" stroke="var(--surface-1)" stroke-width="2" visibility="hidden"/>
+    <rect x="${m.l}" y="0" width="${Wd - m.l - m.r}" height="${H}" fill="transparent" id="hit"/></svg><div class="tip" id="tip"></div>`;
+  const tip = $("#tip"), xh = $("#xh"), dot = $("#dot");
+  $("#hit").onmousemove = e => {
+    const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left;
+    const i = Math.max(0, Math.min(pts.length - 1, Math.round(x / r.width * (pts.length - 1)))), p = pts[i], g = p.b.g;
+    xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(p.y)); dot.setAttribute("visibility", "visible");
+    tip.style.display = "block";
+    tip.innerHTML = `<b>${p.y >= 0 ? "+" : ""}${p.y.toFixed(1)}u</b> after bet ${i + 1}<br><span class="muted">${g.date} · ${esc(g.away)} @ ${esc(g.home)} · ${p.b.res}</span>`;
+    const tx = X(i) + 12; tip.style.left = Math.min(tx, Wd - tip.offsetWidth - 4) + "px"; tip.style.top = Math.max(0, Y(p.y) - 46) + "px";
+  };
+  $("#hit").onmouseleave = () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); };
+}
+window.addEventListener("resize", () => { if (!$("#tab-trends").classList.contains("hide")) renderTrends(); });
+
+// ---------------- teams
+function initTeams() {
+  const fill = () => {
+    const seasons = [...new Set(G.filter(g => g.sport === $("#t-sport").value).map(g => g.season))].sort().reverse();
+    $("#t-season").innerHTML = seasons.map(s => `<option>${s}</option>`).join("");
+    renderTeams();
+  };
+  $("#t-sport").onchange = fill; $("#t-season").onchange = renderTeams; $("#t-stype").onchange = renderTeams;
+  fill();
+}
+function renderTeams() {
+  const s = $("#t-sport").value, season = +$("#t-season").value, st = $("#t-stype").value;
+  const rows = {};
+  const T = n => rows[n] = rows[n] || { team: n, sw: 0, sl: 0, aw: 0, al: 0, ap: 0, ov: 0, un: 0, hw: 0, hl: 0, rw: 0, rl: 0, fw: 0, fl: 0, dw: 0, dl: 0, mg: 0, cm: 0, n: 0, nc: 0 };
+  G.filter(g => g.sport === s && g.season === season && (!st || (st === "R" ? g.stype === "R" : g.stype !== "R"))).forEach(g => {
+    [["home", g.home, 1], ["away", g.away, -1]].forEach(([side, name, sg]) => {
+      const t = T(name), m = sg * (g.hs - g.as);
+      t.n++; t.mg += m; m > 0 ? t.sw++ : m < 0 && t.sl++;
+      if (g.spread != null) {
+        const sp = sg * g.spread, c = m + sp; t.nc++; t.cm += c;
+        const r = c > 0 ? "w" : c < 0 ? "l" : "p";
+        t["a" + r]++;
+        if (r !== "p") { t[(side === "home" ? "h" : "r") + r]++; if (sp < 0) t["f" + r]++; else if (sp > 0) t["d" + r]++; }
+      }
+      if (g.total != null) { const d = g.hs + g.as - g.total; d > 0 ? t.ov++ : d < 0 && t.un++; }
+    });
+  });
+  const list = Object.values(rows).map(t => ({
+    team: t.team, su: t.sw - t.sl, suTxt: `${t.sw}-${t.sl}`, ats: t.aw + t.al ? t.aw / (t.aw + t.al) : -1,
+    atsTxt: t.nc ? `${t.aw}-${t.al}${t.ap ? "-" + t.ap : ""}` : "—", ou: `${t.ov}-${t.un}`,
+    home: `${t.hw}-${t.hl}`, road: `${t.rw}-${t.rl}`, fav: `${t.fw}-${t.fl}`, dog: `${t.dw}-${t.dl}`,
+    mg: t.n ? t.mg / t.n : 0, cm: t.nc ? t.cm / t.nc : null,
+  }));
+  const sg = v => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(1);
+  sortTable("#t-table", list, [["team", "Team"], ["suTxt", "Straight up"], ["ats", "ATS %", 1, v => v < 0 ? "—" : (100 * v).toFixed(0) + "%"], ["atsTxt", "ATS"],
+    ["home", "Home ATS"], ["road", "Road ATS"], ["fav", "As fav"], ["dog", "As dog"], ["ou", "Over-Under"], ["mg", "Avg margin", 1, sg], ["cm", "Avg cover margin", 1, sg]], "ats");
+}
+
+// ---------------- injuries
+function initInjuries() {
+  const fill = () => {
+    const teams = [...new Set(INJ.filter(i => i.sport === $("#i-sport").value).map(i => i.team))].sort();
+    $("#i-team").innerHTML = `<option value="">All teams</option>` + teams.map(t => `<option>${esc(t)}</option>`).join("");
+    renderInjuries();
+  };
+  $("#i-sport").onchange = fill; $("#i-team").onchange = renderInjuries; $("#i-status").onchange = renderInjuries;
+  fill();
+}
+function renderInjuries() {
+  const s = $("#i-sport").value, tm = $("#i-team").value, st = $("#i-status").value;
+  const rows = INJ.filter(i => i.sport === s && (!tm || i.team === tm) && (!st ||
+    (st === "out" ? /out|reserve|doubtful|suspend/i.test(i.status) : /question|day-to-day|probable/i.test(i.status))));
+  if (!INJ.length) { $("#i-table").innerHTML = `<tr><td class="empty">Injury data hasn't loaded yet. It fills in after the first automatic update.</td></tr>`; return; }
+  $("#i-table").innerHTML = `<tr><th>Team</th><th>Player</th><th>Pos</th><th>Status</th><th>Injury</th><th>Note</th></tr>` +
+    rows.map(i => `<tr><td>${esc(i.team)}</td><td><b>${esc(i.player)}</b></td><td>${esc(i.position)}</td><td>${statusBadge(i.status)}</td><td>${esc(i.injury)}</td><td class="small muted" style="white-space:normal;min-width:260px">${esc(i.comment)}</td></tr>`).join("");
+}
+
+// ---------------- status
+function renderStatus() {
+  const h = META.hardrock || {};
+  const src = Object.entries(META.sources || {}).map(([k, v]) =>
+    `<tr><td>${esc(k)}</td><td>${v === "ok" ? `<span class="badge"><i style="background:var(--good)"></i>OK</span>` : `<span class="badge"><i style="background:var(--critical)"></i>Problem</span> <span class="small muted">${esc(v)}</span>`}</td></tr>`).join("");
+  $("#status").innerHTML = `
+  <div class="tiles">
+    ${["NFL", "NBA", "CFB"].map(s => `<div class="tile"><div class="k">${s} results through</div><div class="v" style="font-size:20px">${META.through?.[s] || "—"}</div><div class="s">${(META.games?.[s] || 0).toLocaleString()} graded games</div></div>`).join("")}
+    <div class="tile"><div class="k">Hard Rock history</div><div class="v" style="font-size:20px">${h.games_tracked || 0} games</div><div class="s">${h.snapshots || 0} snapshots${h.first ? " since " + h.first.slice(0, 10) : ""}</div></div>
+    <div class="tile"><div class="k">Odds credits left</div><div class="v" style="font-size:20px">${h.credits_left || "—"}</div><div class="s">free plan, resets monthly</div></div>
+  </div>
+  <div class="card"><h3>Sources on last update (${esc(META.updated)})</h3><table>${src}</table></div>
+  <div class="card small muted"><h3 style="color:var(--text-primary)">How lines are graded</h3>
+  When Hard Rock's line was captured before a game, results are graded on Hard Rock's last number before kickoff (Florida price when Hard Rock posts a separate one).
+  Older games use market closing lines: nflverse for the NFL, CollegeFootballData.com for college football, and ESPN for the NBA. Spread and total profit assume -110; moneyline profit uses the actual price.
+  ${h.unmatched_events ? `<br><br>${h.unmatched_events} Hard Rock games couldn't be matched to a schedule game.` : ""}</div>`;
+}
+
+load().catch(e => { $("#upd").textContent = "Data not available yet"; $("#up-list").innerHTML = `<div class="empty">Couldn't load data (${esc(e.message)}). The first automatic update may not have run yet.</div>`; });
+</script>
+</body>
+</html>
